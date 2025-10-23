@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathScout - Discover Your Next Career</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#D4AF37',
+                        'gold-light': '#F4E5B8',
+                        'gold-dark': '#B8941F',
+                    },
+                    fontFamily: {
+                        'heading': ['Montserrat', 'sans-serif'],
+                        'body': ['Lato', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Skills taxonomy - maps activities to transferable skills
+        const ACTIVITY_SKILLS_MAP = {
+            'cash-payments': ['accuracy', 'accountability', 'math', 'customer-service'],
+            'computer-systems': ['technical-aptitude', 'learning-agility', 'data-entry'],
+            'supervise-train': ['leadership', 'communication', 'coaching', 'accountability'],
+            'customer-complaints': ['problem-solving', 'conflict-resolution', 'emotional-intelligence', 'communication'],
+            'sales-targets': ['results-driven', 'persuasion', 'performance-orientation'],
+            'inventory': ['organization', 'attention-to-detail', 'process-adherence'],
+            'scheduling': ['planning', 'time-management', 'coordination'],
+            'work-independently': ['self-motivation', 'accountability', 'time-management'],
+            'team-collaboration': ['communication', 'collaboration', 'interpersonal-skills'],
+            'data-analysis': ['analytical-thinking', 'attention-to-detail', 'problem-solving'],
+            'writing-documents': ['communication', 'attention-to-detail', 'organization'],
+            'phone-communication': ['communication', 'customer-service', 'active-listening']
+        };
+
+        // Career opportunities database with required skills
+        const CAREER_DATABASE = [
+            {
+                title: 'Medical Coder',
+                salary: 52000,
+                icon: '🏥',
+                description: 'Translate medical diagnoses into standardized codes',
+                requiredSkills: {
+                    'accuracy': 5,
+                    'attention-to-detail': 5,
+                    'technical-aptitude': 4,
+                    'learning-agility': 4,
+                    'data-entry': 4
+                },
+                additionalSkills: ['Medical terminology', 'ICD-10 coding', 'HIPAA compliance'],
+                trainingWeeks: 12,
+                trainingCost: 1500,
+                readyThreshold: 70
+            },
+            {
+                title: 'Data Entry Specialist',
+                salary: 40000,
+                icon: '💻',
+                description: 'Process and manage data records with high accuracy',
+                requiredSkills: {
+                    'accuracy': 5,
+                    'data-entry': 5,
+                    'technical-aptitude': 4,
+                    'attention-to-detail': 4
+                },
+                additionalSkills: [],
+                trainingWeeks: 0,
+                trainingCost: 0,
+                readyThreshold: 75
+            },
+            {
+                title: 'Customer Success Coordinator',
+                salary: 48000,
+                icon: '🎯',
+                description: 'Support customers and ensure satisfaction',
+                requiredSkills: {
+                    'customer-service': 5,
+                    'communication': 5,
+                    'problem-solving': 4,
+                    'emotional-intelligence': 4
+                },
+                additionalSkills: ['CRM software', 'Account management'],
+                trainingWeeks: 6,
+                trainingCost: 300,
+                readyThreshold: 70
+            },
+            {
+                title: 'Sales Development Representative',
+                salary: 55000,
+                icon: '📞',
+                description: 'Generate leads and set appointments for sales team',
+                requiredSkills: {
+                    'communication': 5,
+                    'persuasion': 5,
+                    'results-driven': 5,
+                    'resilience': 4
+                },
+                additionalSkills: ['Email outreach', 'CRM software', 'B2B sales'],
+                trainingWeeks: 6,
+                trainingCost: 200,
+                readyThreshold: 70
+            },
+            {
+                title: 'Project Coordinator',
+                salary: 55000,
+                icon: '📊',
+                description: 'Support project teams with planning and execution',
+                requiredSkills: {
+                    'organization': 5,
+                    'planning': 5,
+                    'communication': 4,
+                    'time-management': 5
+                },
+                additionalSkills: ['PM software', 'Agile basics'],
+                trainingWeeks: 6,
+                trainingCost: 300,
+                readyThreshold: 75
+            },
+            {
+                title: 'Administrative Assistant',
+                salary: 42000,
+                icon: '📋',
+                description: 'Support executives with scheduling and office management',
+                requiredSkills: {
+                    'organization': 5,
+                    'communication': 4,
+                    'time-management': 5,
+                    'attention-to-detail': 4
+                },
+                additionalSkills: [],
+                trainingWeeks: 0,
+                trainingCost: 0,
+                readyThreshold: 80
+            },
+            {
+                title: 'Operations Coordinator',
+                salary: 52000,
+                icon: '⚙️',
+                description: 'Manage operational workflows and vendor relationships',
+                requiredSkills: {
+                    'organization': 5,
+                    'planning': 5,
+                    'problem-solving': 4,
+                    'coordination': 5
+                },
+                additionalSkills: ['Operations software', 'Process documentation'],
+                trainingWeeks: 8,
+                trainingCost: 400,
+                readyThreshold: 70
+            },
+            {
+                title: 'Technical Support Specialist',
+                salary: 45000,
+                icon: '🔧',
+                description: 'Help customers troubleshoot technical issues',
+                requiredSkills: {
+                    'technical-aptitude': 5,
+                    'problem-solving': 5,
+                    'communication': 4,
+                    'customer-service': 4
+                },
+                additionalSkills: ['Basic IT knowledge', 'Ticketing systems'],
+                trainingWeeks: 4,
+                trainingCost: 200,
+                readyThreshold: 70
+            },
+            {
+                title: 'Social Media Coordinator',
+                salary: 45000,
+                icon: '📱',
+                description: 'Manage social media presence and engagement',
+                requiredSkills: {
+                    'communication': 5,
+                    'creativity': 4,
+                    'organization': 4,
+                    'technical-aptitude': 3
+                },
+                additionalSkills: ['Social media tools', 'Content creation', 'Analytics'],
+                trainingWeeks: 6,
+                trainingCost: 250,
+                readyThreshold: 65
+            },
+            {
+                title: 'HR Coordinator',
+                salary: 48000,
+                icon: '👥',
+                description: 'Support HR functions including recruiting and onboarding',
+                requiredSkills: {
+                    'organization': 5,
+                    'communication': 5,
+                    'interpersonal-skills': 5,
+                    'attention-to-detail': 4
+                },
+                additionalSkills: ['HRIS software', 'Employment law basics'],
+                trainingWeeks: 8,
+                trainingCost: 400,
+                readyThreshold: 70
+            }
+        ];
+
+        function PathScoutDynamicApp() {
+            const [step, setStep] = useState(1);
+            const [jobTitle, setJobTitle] = useState('');
+            const [currentSalary, setCurrentSalary] = useState('');
+            const [experience, setExperience] = useState('');
+            const [activities, setActivities] = useState([]);
+            const [strengthArea, setStrengthArea] = useState('');
+            const [userSkills, setUserSkills] = useState({});
+            const [careerMatches, setCareerMatches] = useState([]);
+
+            const activityOptions = [
+                { id: 'cash-payments', label: 'Manage cash/payments', icon: '💰' },
+                { id: 'computer-systems', label: 'Use computer systems', icon: '💻' },
+                { id: 'supervise-train', label: 'Supervise or train others', icon: '👥' },
+                { id: 'customer-complaints', label: 'Handle customer complaints', icon: '🗣️' },
+                { id: 'sales-targets', label: 'Meet sales or performance targets', icon: '🎯' },
+                { id: 'inventory', label: 'Track inventory', icon: '📦' },
+                { id: 'scheduling', label: 'Create schedules', icon: '📅' },
+                { id: 'work-independently', label: 'Work independently', icon: '🚀' },
+                { id: 'team-collaboration', label: 'Collaborate with teams', icon: '🤝' },
+                { id: 'data-analysis', label: 'Analyze data or reports', icon: '📊' },
+                { id: 'writing-documents', label: 'Write documents or emails', icon: '✍️' },
+                { id: 'phone-communication', label: 'Handle phone communication', icon: '☎️' }
+            ];
+
+            const strengthOptions = [
+                { id: 'people', label: 'Working with people', skills: ['communication', 'customer-service', 'emotional-intelligence'] },
+                { id: 'problems', label: 'Solving problems', skills: ['problem-solving', 'analytical-thinking', 'critical-thinking'] },
+                { id: 'numbers', label: 'Working with numbers/data', skills: ['accuracy', 'attention-to-detail', 'analytical-thinking'] },
+                { id: 'organizing', label: 'Creating/organizing things', skills: ['organization', 'planning', 'time-management'] },
+                { id: 'technical', label: 'Technical/computer tasks', skills: ['technical-aptitude', 'learning-agility'] }
+            ];
+
+            const calculateSkills = () => {
+                const skills = {};
+                
+                // Base all skills at level 2
+                const allSkills = ['accuracy', 'accountability', 'math', 'customer-service', 'technical-aptitude', 
+                    'learning-agility', 'data-entry', 'leadership', 'communication', 'coaching', 'problem-solving',
+                    'conflict-resolution', 'emotional-intelligence', 'results-driven', 'persuasion', 'performance-orientation',
+                    'organization', 'attention-to-detail', 'process-adherence', 'planning', 'time-management', 
+                    'coordination', 'self-motivation', 'collaboration', 'interpersonal-skills', 'analytical-thinking',
+                    'resilience', 'creativity', 'critical-thinking', 'active-listening'];
+                
+                allSkills.forEach(skill => {
+                    skills[skill] = 2;
+                });
+
+                // Add skills from selected activities
+                activities.forEach(activityId => {
+                    const activitySkills = ACTIVITY_SKILLS_MAP[activityId] || [];
+                    activitySkills.forEach(skill => {
+                        skills[skill] = (skills[skill] || 0) + 1;
+                    });
+                });
+
+                // Boost skills based on experience level
+                const experienceMultiplier = {
+                    'less-1': 0.8,
+                    '1-3': 1.0,
+                    '3-5': 1.2,
+                    '5-plus': 1.4
+                };
+                const multiplier = experienceMultiplier[experience] || 1.0;
+                Object.keys(skills).forEach(skill => {
+                    skills[skill] = Math.min(5, Math.round(skills[skill] * multiplier));
+                });
+
+                // Boost skills in strength area
+                const strengthSkills = strengthOptions.find(s => s.id === strengthArea)?.skills || [];
+                strengthSkills.forEach(skill => {
+                    if (skills[skill]) {
+                        skills[skill] = Math.min(5, skills[skill] + 1);
+                    }
+                });
+
+                return skills;
+            };
+
+            const calculateCareerMatches = (skills) => {
+                const matches = CAREER_DATABASE.map(career => {
+                    let totalImportance = 0;
+                    let matchedPoints = 0;
+                    const matchedSkills = [];
+                    const missingSkills = [];
+
+                    // Calculate match score
+                    Object.entries(career.requiredSkills).forEach(([skill, importance]) => {
+                        totalImportance += importance;
+                        const userSkillLevel = skills[skill] || 0;
+                        const matchRatio = Math.min(userSkillLevel / importance, 1.0);
+                        matchedPoints += importance * matchRatio;
+
+                        if (userSkillLevel >= importance * 0.7) {
+                            matchedSkills.push(skill);
+                        }
+                    });
+
+                    const matchPercentage = Math.round((matchedPoints / totalImportance) * 100);
+                    const readyNow = matchPercentage >= career.readyThreshold;
+
+                    // Determine missing skills
+                    if (!readyNow && career.additionalSkills.length > 0) {
+                        missingSkills.push(...career.additionalSkills);
+                    }
+
+                    // Calculate salary increase
+                    const baseSalary = parseInt(currentSalary) || 30000;
+                    const salaryIncrease = career.salary - baseSalary;
+                    const percentIncrease = Math.round((salaryIncrease / baseSalary) * 100);
+
+                    return {
+                        ...career,
+                        matchPercentage,
+                        readyNow,
+                        matchedSkills,
+                        missingSkills: readyNow ? [] : missingSkills,
+                        salaryIncrease,
+                        percentIncrease,
+                        currentSalary: baseSalary
+                    };
+                });
+
+                // Sort by match percentage and filter to top matches
+                return matches
+                    .filter(m => m.matchPercentage >= 60)
+                    .sort((a, b) => b.matchPercentage - a.matchPercentage)
+                    .slice(0, 6);
+            };
+
+            const handleNext = () => {
+                if (step === 4) {
+                    // Calculate skills and matches
+                    const calculatedSkills = calculateSkills();
+                    setUserSkills(calculatedSkills);
+                    
+                    const matches = calculateCareerMatches(calculatedSkills);
+                    setCareerMatches(matches);
+                }
+                setStep(step + 1);
+            };
+
+            const handleBack = () => {
+                setStep(step - 1);
+            };
+
+            const toggleActivity = (activityId) => {
+                setActivities(prev => 
+                    prev.includes(activityId) 
+                        ? prev.filter(id => id !== activityId)
+                        : [...prev, activityId]
+                );
+            };
+
+            const formatSalary = (salary) => {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    maximumFractionDigits: 0
+                }).format(salary);
+            };
+
+            const canProceed = () => {
+                switch(step) {
+                    case 1: return jobTitle.trim().length > 0;
+                    case 2: return experience !== '';
+                    case 3: return activities.length >= 3;
+                    case 4: return strengthArea !== '';
+                    default: return true;
+                }
+            };
+
+            return (
+                <div className="min-h-screen py-8 px-4">
+                    <div className="max-w-4xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-8">
+                            <div className="inline-block bg-gold text-white px-6 py-2 rounded-full text-sm font-semibold mb-4">
+                                ✨ PathScout Intelligence
+                            </div>
+                            <h1 className="text-4xl md:text-5xl font-heading font-bold text-gray-900 mb-4">
+                                Discover Your Next <span className="text-gold">High-Income Career</span>
+                            </h1>
+                        </div>
+
+                        {/* Progress Bar */}
+                        {step <= 4 && (
+                            <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+                                <div className="flex items-center justify-between mb-2">
+                                    <span className="text-sm font-semibold text-gray-600">Step {step} of 4</span>
+                                    <span className="text-sm font-semibold text-gold">{step * 25}% Complete</span>
+                                </div>
+                                <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                    <div 
+                                        className="h-full bg-gold transition-all duration-300"
+                                        style={{ width: `${step * 25}%` }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 1: Job Title & Salary */}
+                        {step === 1 && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8">
+                                <h2 className="text-3xl font-heading font-bold text-gray-900 mb-6">
+                                    What's your current (or most recent) job?
+                                </h2>
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Job Title *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={jobTitle}
+                                            onChange={(e) => setJobTitle(e.target.value)}
+                                            placeholder="e.g., Barista, Retail Associate, Server, etc."
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-gold focus:outline-none text-lg"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Current Annual Salary (Optional)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            value={currentSalary}
+                                            onChange={(e) => setCurrentSalary(e.target.value)}
+                                            placeholder="e.g., 32000"
+                                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-gold focus:outline-none text-lg"
+                                        />
+                                        <p className="text-sm text-gray-500 mt-2">
+                                            This helps us show you accurate salary increases
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    onClick={handleNext}
+                                    disabled={!canProceed()}
+                                    className="w-full mt-8 bg-gold hover:bg-gold-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors"
+                                >
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Step 2: Experience Level */}
+                        {step === 2 && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8">
+                                <button
+                                    onClick={handleBack}
+                                    className="text-gray-500 hover:text-gray-700 mb-4"
+                                >
+                                    ← Back
+                                </button>
+                                <h2 className="text-3xl font-heading font-bold text-gray-900 mb-2">
+                                    How long have you been a {jobTitle}?
+                                </h2>
+                                <p className="text-gray-600 mb-6">Experience matters for skill development</p>
+                                <div className="space-y-3">
+                                    {[
+                                        { id: 'less-1', label: 'Less than 1 year' },
+                                        { id: '1-3', label: '1-3 years' },
+                                        { id: '3-5', label: '3-5 years' },
+                                        { id: '5-plus', label: '5+ years' }
+                                    ].map(option => (
+                                        <button
+                                            key={option.id}
+                                            onClick={() => setExperience(option.id)}
+                                            className={`w-full p-4 border-2 rounded-xl text-left text-lg font-semibold transition-all ${
+                                                experience === option.id
+                                                    ? 'border-gold bg-gold-light text-gold-dark'
+                                                    : 'border-gray-200 hover:border-gold'
+                                            }`}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <button
+                                    onClick={handleNext}
+                                    disabled={!canProceed()}
+                                    className="w-full mt-8 bg-gold hover:bg-gold-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors"
+                                >
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Step 3: Activities */}
+                        {step === 3 && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8">
+                                <button
+                                    onClick={handleBack}
+                                    className="text-gray-500 hover:text-gray-700 mb-4"
+                                >
+                                    ← Back
+                                </button>
+                                <h2 className="text-3xl font-heading font-bold text-gray-900 mb-2">
+                                    What do you do regularly in your role?
+                                </h2>
+                                <p className="text-gray-600 mb-6">Select at least 3 that apply</p>
+                                <div className="grid md:grid-cols-2 gap-3">
+                                    {activityOptions.map(option => (
+                                        <button
+                                            key={option.id}
+                                            onClick={() => toggleActivity(option.id)}
+                                            className={`p-4 border-2 rounded-xl text-left transition-all ${
+                                                activities.includes(option.id)
+                                                    ? 'border-gold bg-gold-light'
+                                                    : 'border-gray-200 hover:border-gold'
+                                            }`}
+                                        >
+                                            <div className="flex items-center space-x-3">
+                                                <span className="text-2xl">{option.icon}</span>
+                                                <span className="font-semibold">{option.label}</span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="mt-4 text-center text-sm text-gray-600">
+                                    Selected: {activities.length} {activities.length >= 3 && '✓'}
+                                </div>
+                                <button
+                                    onClick={handleNext}
+                                    disabled={!canProceed()}
+                                    className="w-full mt-8 bg-gold hover:bg-gold-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors"
+                                >
+                                    Continue →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Step 4: Strength Area */}
+                        {step === 4 && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8">
+                                <button
+                                    onClick={handleBack}
+                                    className="text-gray-500 hover:text-gray-700 mb-4"
+                                >
+                                    ← Back
+                                </button>
+                                <h2 className="text-3xl font-heading font-bold text-gray-900 mb-2">
+                                    What part of your job do you do BEST?
+                                </h2>
+                                <p className="text-gray-600 mb-6">Choose the area where you excel</p>
+                                <div className="space-y-3">
+                                    {strengthOptions.map(option => (
+                                        <button
+                                            key={option.id}
+                                            onClick={() => setStrengthArea(option.id)}
+                                            className={`w-full p-4 border-2 rounded-xl text-left text-lg font-semibold transition-all ${
+                                                strengthArea === option.id
+                                                    ? 'border-gold bg-gold-light text-gold-dark'
+                                                    : 'border-gray-200 hover:border-gold'
+                                            }`}
+                                        >
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <button
+                                    onClick={handleNext}
+                                    disabled={!canProceed()}
+                                    className="w-full mt-8 bg-gold hover:bg-gold-dark disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors"
+                                >
+                                    Show My Career Matches →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Step 5: Results */}
+                        {step === 5 && (
+                            <div>
+                                {/* Header */}
+                                <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                    <div className="text-center">
+                                        <div className="inline-block bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                                            ✓ Analysis Complete
+                                        </div>
+                                        <h2 className="text-3xl font-heading font-bold text-gray-900 mb-2">
+                                            Your Personalized Career Matches
+                                        </h2>
+                                        <p className="text-gray-600">
+                                            Based on your experience as a <span className="font-semibold">{jobTitle}</span>
+                                        </p>
+                                    </div>
+
+                                    {/* Current vs Potential */}
+                                    {currentSalary && (
+                                        <div className="bg-gray-50 rounded-xl p-6 mt-6">
+                                            <div className="flex items-center justify-center space-x-6">
+                                                <div className="text-center">
+                                                    <div className="text-sm text-gray-600 mb-1">Current Salary</div>
+                                                    <div className="text-2xl font-heading font-bold text-gray-900">
+                                                        {formatSalary(parseInt(currentSalary))}
+                                                    </div>
+                                                </div>
+                                                <div className="text-3xl text-gray-400">→</div>
+                                                <div className="text-center">
+                                                    <div className="text-sm text-gold-dark mb-1">Potential Earnings</div>
+                                                    <div className="text-2xl font-heading font-bold text-gold">
+                                                        {formatSalary(Math.max(...careerMatches.map(c => c.salary)))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Top Skills Preview */}
+                                <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                    <h3 className="text-xl font-heading font-semibold mb-4">Your Strongest Transferable Skills:</h3>
+                                    <div className="grid md:grid-cols-3 gap-4">
+                                        {Object.entries(userSkills)
+                                            .sort((a, b) => b[1] - a[1])
+                                            .slice(0, 6)
+                                            .map(([skill, level]) => (
+                                                <div key={skill} className="bg-gold-light rounded-lg p-3">
+                                                    <div className="flex items-center justify-between">
+                                                        <span className="text-sm font-semibold capitalize">
+                                                            {skill.replace('-', ' ')}
+                                                        </span>
+                                                        <span className="text-gold-dark font-bold">{level}/5</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                    </div>
+                                </div>
+
+                                {/* Career Matches */}
+                                <div className="space-y-6">
+                                    {careerMatches.map((career, index) => (
+                                        <div key={index} className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow">
+                                            {/* Header */}
+                                            <div className="bg-gradient-to-r from-gold to-gold-dark p-6">
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center space-x-3 mb-2">
+                                                            <span className="text-4xl">{career.icon}</span>
+                                                            <h3 className="text-2xl font-heading font-bold text-white">
+                                                                {career.title}
+                                                            </h3>
+                                                        </div>
+                                                        <p className="text-gold-light">{career.description}</p>
+                                                    </div>
+                                                    <div className="ml-4">
+                                                        <div className="bg-white rounded-xl px-4 py-2 text-center">
+                                                            <div className="text-3xl font-heading font-bold text-gold">
+                                                                {career.matchPercentage}%
+                                                            </div>
+                                                            <div className="text-xs text-gray-600">Match</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Body */}
+                                            <div className="p-6">
+                                                {/* Salary Info */}
+                                                <div className="grid md:grid-cols-3 gap-4 mb-6">
+                                                    <div className="bg-green-50 rounded-xl p-4 text-center">
+                                                        <div className="text-sm text-gray-600 mb-1">New Salary</div>
+                                                        <div className="text-2xl font-heading font-bold text-green-600">
+                                                            {formatSalary(career.salary)}
+                                                        </div>
+                                                    </div>
+                                                    {career.salaryIncrease > 0 && (
+                                                        <>
+                                                            <div className="bg-blue-50 rounded-xl p-4 text-center">
+                                                                <div className="text-sm text-gray-600 mb-1">Increase</div>
+                                                                <div className="text-2xl font-heading font-bold text-blue-600">
+                                                                    +{formatSalary(career.salaryIncrease)}
+                                                                </div>
+                                                            </div>
+                                                            <div className="bg-purple-50 rounded-xl p-4 text-center">
+                                                                <div className="text-sm text-gray-600 mb-1">% Increase</div>
+                                                                <div className="text-2xl font-heading font-bold text-purple-600">
+                                                                    +{career.percentIncrease}%
+                                                                </div>
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+
+                                                {/* Training Path */}
+                                                <div className="bg-gray-50 rounded-xl p-4 mb-4">
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex-1">
+                                                            <div className="font-heading font-semibold text-gray-900 mb-1">
+                                                                {career.readyNow ? '🎉 You qualify now!' : 'Path to qualification:'}
+                                                            </div>
+                                                            {!career.readyNow && career.missingSkills.length > 0 && (
+                                                                <div className="text-sm text-gray-600">
+                                                                    Learn: {career.missingSkills.join(', ')}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="text-right ml-4">
+                                                            {career.trainingWeeks > 0 ? (
+                                                                <>
+                                                                    <div className="text-lg font-heading font-bold text-gold">
+                                                                        {career.trainingWeeks} weeks
+                                                                    </div>
+                                                                    <div className="text-sm text-gray-600">
+                                                                        ~{formatSalary(career.trainingCost)}
+                                                                    </div>
+                                                                </>
+                                                            ) : (
+                                                                <div className="text-lg font-heading font-bold text-green-600">
+                                                                    Ready Now!
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* CTA */}
+                                                <button className="w-full bg-gold hover:bg-gold-dark text-white font-heading font-bold py-4 rounded-xl transition-colors">
+                                                    {career.readyNow ? 'See Job Openings →' : 'Start Training Path →'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Bottom CTA */}
+                                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl shadow-xl p-8 mt-8 text-center">
+                                    <h3 className="text-3xl font-heading font-bold text-white mb-4">
+                                        Ready to Make Your Career Move?
+                                    </h3>
+                                    <p className="text-gray-300 text-lg mb-6 max-w-2xl mx-auto">
+                                        Get your complete personalized roadmap, training resources, and direct connections to employers.
+                                    </p>
+                                    <button className="bg-gold hover:bg-gold-dark text-white font-heading font-bold px-8 py-4 rounded-xl transition-colors text-lg">
+                                        Get Your Full Career Roadmap ($47/month)
+                                    </button>
+                                    <div className="mt-4 text-gold-light text-sm">
+                                        💳 14-day free trial • ✓ Cancel anytime
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<PathScoutDynamicApp />);
+    </script>
+</body>
+</html>

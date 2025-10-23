@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathScout - Discover Your Next Career</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-gold {
+                color: #D4AF37;
+            }
+            .bg-gold {
+                background-color: #D4AF37;
+            }
+            .border-gold {
+                border-color: #D4AF37;
+            }
+            .hover\:bg-gold-dark:hover {
+                background-color: #B8941F;
+            }
+            .bg-gold-light {
+                background-color: #F4E5B8;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Job database with transferable skills mapping
+        const JOB_DATABASE = {
+            'retail-cashier': {
+                title: 'Retail Cashier',
+                currentSalary: 32000,
+                skills: {
+                    'pattern-recognition': 4,
+                    'accuracy': 5,
+                    'technical-systems': 4,
+                    'customer-service': 5,
+                    'multi-tasking': 4,
+                    'problem-solving': 3,
+                    'communication': 4,
+                    'data-entry': 4
+                },
+                careerPaths: [
+                    {
+                        title: 'Data Entry Specialist',
+                        salary: 40000,
+                        match: 75,
+                        readyNow: true,
+                        trainingWeeks: 0,
+                        trainingCost: 0,
+                        salaryIncrease: 8000,
+                        percentIncrease: 25,
+                        matchedSkills: ['accuracy', 'technical-systems', 'data-entry', 'multi-tasking'],
+                        missingSkills: [],
+                        description: 'Process and manage data records with high accuracy',
+                        nextStep: 'Apply immediately - you qualify now!',
+                        icon: '💻'
+                    },
+                    {
+                        title: 'Customer Success Coordinator',
+                        salary: 45000,
+                        match: 72,
+                        readyNow: false,
+                        trainingWeeks: 6,
+                        trainingCost: 300,
+                        salaryIncrease: 13000,
+                        percentIncrease: 41,
+                        matchedSkills: ['customer-service', 'communication', 'problem-solving', 'multi-tasking'],
+                        missingSkills: ['CRM software', 'Account management'],
+                        description: 'Support customers and ensure satisfaction with products',
+                        nextStep: 'Complete Customer Success fundamentals course',
+                        icon: '🎯'
+                    },
+                    {
+                        title: 'Medical Coder',
+                        salary: 52000,
+                        match: 68,
+                        readyNow: false,
+                        trainingWeeks: 12,
+                        trainingCost: 1500,
+                        salaryIncrease: 20000,
+                        percentIncrease: 63,
+                        matchedSkills: ['pattern-recognition', 'accuracy', 'technical-systems', 'data-entry'],
+                        missingSkills: ['Medical terminology', 'ICD-10 coding', 'HIPAA compliance'],
+                        description: 'Translate medical diagnoses into standardized codes',
+                        nextStep: 'Complete AAPC CPC certification program',
+                        icon: '🏥'
+                    }
+                ]
+            },
+            'restaurant-server': {
+                title: 'Restaurant Server',
+                currentSalary: 28000,
+                skills: {
+                    'communication': 5,
+                    'persuasion': 5,
+                    'customer-service': 5,
+                    'multi-tasking': 5,
+                    'problem-solving': 4,
+                    'time-management': 4,
+                    'resilience': 5,
+                    'results-driven': 5
+                },
+                careerPaths: [
+                    {
+                        title: 'Sales Development Rep',
+                        salary: 55000,
+                        match: 78,
+                        readyNow: false,
+                        trainingWeeks: 6,
+                        trainingCost: 200,
+                        salaryIncrease: 27000,
+                        percentIncrease: 96,
+                        matchedSkills: ['persuasion', 'communication', 'resilience', 'results-driven'],
+                        missingSkills: ['Email outreach', 'CRM software (Salesforce)', 'B2B sales'],
+                        description: 'Generate leads and set appointments for sales team',
+                        nextStep: 'Complete SDR Academy + Salesforce basics',
+                        icon: '📞'
+                    },
+                    {
+                        title: 'Customer Service Manager',
+                        salary: 48000,
+                        match: 82,
+                        readyNow: false,
+                        trainingWeeks: 8,
+                        trainingCost: 500,
+                        salaryIncrease: 20000,
+                        percentIncrease: 71,
+                        matchedSkills: ['customer-service', 'problem-solving', 'multi-tasking', 'communication'],
+                        missingSkills: ['Team leadership', 'Performance metrics', 'Conflict resolution training'],
+                        description: 'Lead customer service team and ensure satisfaction',
+                        nextStep: 'Complete Customer Service Management certification',
+                        icon: '👥'
+                    },
+                    {
+                        title: 'Event Coordinator',
+                        salary: 42000,
+                        match: 75,
+                        readyNow: true,
+                        trainingWeeks: 0,
+                        trainingCost: 0,
+                        salaryIncrease: 14000,
+                        percentIncrease: 50,
+                        matchedSkills: ['multi-tasking', 'customer-service', 'time-management', 'problem-solving'],
+                        missingSkills: [],
+                        description: 'Plan and execute events from concept to completion',
+                        nextStep: 'Apply now - your service experience translates directly!',
+                        icon: '🎉'
+                    }
+                ]
+            },
+            'military-veteran': {
+                title: 'Military (Squad Leader)',
+                currentSalary: 42000,
+                skills: {
+                    'leadership': 5,
+                    'planning': 5,
+                    'risk-management': 5,
+                    'team-coordination': 5,
+                    'problem-solving': 5,
+                    'communication': 4,
+                    'process-improvement': 5,
+                    'accountability': 5
+                },
+                careerPaths: [
+                    {
+                        title: 'Project Manager',
+                        salary: 75000,
+                        match: 85,
+                        readyNow: false,
+                        trainingWeeks: 8,
+                        trainingCost: 800,
+                        salaryIncrease: 33000,
+                        percentIncrease: 79,
+                        matchedSkills: ['leadership', 'planning', 'risk-management', 'team-coordination'],
+                        missingSkills: ['Agile/Scrum methodology', 'PM software (Jira)', 'Corporate communication'],
+                        description: 'Lead projects from planning through execution',
+                        nextStep: 'Get Scrum Master certification (CSM)',
+                        icon: '📊'
+                    },
+                    {
+                        title: 'Operations Manager',
+                        salary: 70000,
+                        match: 88,
+                        readyNow: false,
+                        trainingWeeks: 6,
+                        trainingCost: 500,
+                        salaryIncrease: 28000,
+                        percentIncrease: 67,
+                        matchedSkills: ['leadership', 'process-improvement', 'team-coordination', 'accountability'],
+                        missingSkills: ['Business operations tools', 'Supply chain basics', 'Excel analytics'],
+                        description: 'Oversee daily operations and process optimization',
+                        nextStep: 'Complete Operations Management fundamentals',
+                        icon: '⚙️'
+                    },
+                    {
+                        title: 'Logistics Coordinator',
+                        salary: 55000,
+                        match: 92,
+                        readyNow: true,
+                        trainingWeeks: 0,
+                        trainingCost: 0,
+                        salaryIncrease: 13000,
+                        percentIncrease: 31,
+                        matchedSkills: ['planning', 'team-coordination', 'problem-solving', 'accountability'],
+                        missingSkills: [],
+                        description: 'Coordinate supply chain and distribution operations',
+                        nextStep: 'Your military logistics experience qualifies you now!',
+                        icon: '🚚'
+                    }
+                ]
+            },
+            'stay-home-parent': {
+                title: 'Stay-at-Home Parent',
+                currentSalary: 0,
+                skills: {
+                    'multi-tasking': 5,
+                    'planning': 5,
+                    'budget-management': 4,
+                    'problem-solving': 5,
+                    'time-management': 5,
+                    'coordination': 5,
+                    'adaptability': 5,
+                    'communication': 4
+                },
+                careerPaths: [
+                    {
+                        title: 'Administrative Assistant',
+                        salary: 42000,
+                        match: 80,
+                        readyNow: true,
+                        trainingWeeks: 0,
+                        trainingCost: 0,
+                        salaryIncrease: 42000,
+                        percentIncrease: 100,
+                        matchedSkills: ['multi-tasking', 'planning', 'time-management', 'coordination'],
+                        missingSkills: [],
+                        description: 'Support executives with scheduling and office management',
+                        nextStep: 'Your household management skills are exactly what offices need!',
+                        icon: '📋'
+                    },
+                    {
+                        title: 'Operations Coordinator',
+                        salary: 50000,
+                        match: 75,
+                        readyNow: false,
+                        trainingWeeks: 8,
+                        trainingCost: 400,
+                        salaryIncrease: 50000,
+                        percentIncrease: 100,
+                        matchedSkills: ['planning', 'coordination', 'problem-solving', 'budget-management'],
+                        missingSkills: ['Operations software', 'Process documentation', 'Vendor management'],
+                        description: 'Manage operational workflows and vendor relationships',
+                        nextStep: 'Complete Business Operations certificate',
+                        icon: '🔄'
+                    },
+                    {
+                        title: 'Project Coordinator',
+                        salary: 55000,
+                        match: 78,
+                        readyNow: false,
+                        trainingWeeks: 6,
+                        trainingCost: 300,
+                        salaryIncrease: 55000,
+                        percentIncrease: 100,
+                        matchedSkills: ['multi-tasking', 'planning', 'coordination', 'time-management'],
+                        missingSkills: ['PM software', 'Agile basics', 'Stakeholder communication'],
+                        description: 'Support project teams with planning and execution',
+                        nextStep: 'Get CAPM (Certified Associate Project Manager)',
+                        icon: '📈'
+                    }
+                ]
+            }
+        };
+
+        function PathScoutApp() {
+            const [selectedJob, setSelectedJob] = useState(null);
+            const [showResults, setShowResults] = useState(false);
+
+            const handleJobSelect = (jobKey) => {
+                setSelectedJob(JOB_DATABASE[jobKey]);
+                setShowResults(false);
+            };
+
+            const [email, setEmail] = useState('');
+            const [showEmailGate, setShowEmailGate] = useState(false);
+
+            const handleAnalyze = () => {
+                setShowEmailGate(true);
+            };
+
+            const handleEmailSubmit = (e) => {
+                e.preventDefault();
+                if (email.includes('@')) {
+                    // Here you would send email to your backend/CRM
+                    console.log('Email captured:', email);
+                    // For now, just show results
+                    setShowResults(true);
+                }
+            };
+
+            const formatSalary = (salary) => {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    maximumFractionDigits: 0
+                }).format(salary);
+            };
+
+            return (
+                <div className="min-h-screen py-8 px-4">
+                    <div className="max-w-6xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-12">
+                            <div className="inline-block bg-gold text-white px-6 py-2 rounded-full text-sm font-semibold mb-4">
+                                ✨ PathScout Intelligence
+                            </div>
+                            <h1 className="text-5xl font-heading font-bold text-gray-900 mb-4">
+                                Discover Your Next <span className="text-gold">High-Income Career</span>
+                            </h1>
+                            <p className="text-xl text-gray-600 font-body max-w-2xl mx-auto">
+                                See how your current skills qualify you for careers earning $10K-$30K more. 
+                                Most people have no idea what they already qualify for.
+                            </p>
+                        </div>
+
+                        {/* Job Selection */}
+                        {!selectedJob && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                <h2 className="text-3xl font-heading font-bold text-gray-900 mb-6">
+                                    What's Your Current Job?
+                                </h2>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                    {Object.entries(JOB_DATABASE).map(([key, job]) => (
+                                        <button
+                                            key={key}
+                                            onClick={() => handleJobSelect(key)}
+                                            className="p-6 border-2 border-gray-200 rounded-xl hover:border-gold hover:bg-gold-light transition-all text-left group"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <div>
+                                                    <h3 className="text-xl font-heading font-semibold text-gray-900 group-hover:text-gold-dark">
+                                                        {job.title}
+                                                    </h3>
+                                                    <p className="text-gray-600 mt-1">
+                                                        {job.currentSalary === 0 ? 'Looking to return to work' : `Current: ${formatSalary(job.currentSalary)}/year`}
+                                                    </p>
+                                                </div>
+                                                <div className="text-3xl">→</div>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Analysis Section */}
+                        {selectedJob && !showResults && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                <div className="flex items-center justify-between mb-6">
+                                    <h2 className="text-3xl font-heading font-bold text-gray-900">
+                                        Analyzing: {selectedJob.title}
+                                    </h2>
+                                    <button
+                                        onClick={() => setSelectedJob(null)}
+                                        className="text-gray-500 hover:text-gray-700"
+                                    >
+                                        ← Change Job
+                                    </button>
+                                </div>
+
+                                <div className="bg-gradient-to-br from-gold-light to-white p-8 rounded-xl mb-6">
+                                    <h3 className="text-xl font-heading font-semibold mb-4">Your Transferable Skills:</h3>
+                                    <div className="grid md:grid-cols-3 gap-4">
+                                        {Object.entries(selectedJob.skills).map(([skill, level]) => (
+                                            <div key={skill} className="flex items-center space-x-2">
+                                                <div className="flex-1">
+                                                    <div className="text-sm font-semibold text-gray-700 capitalize mb-1">
+                                                        {skill.replace('-', ' ')}
+                                                    </div>
+                                                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
+                                                        <div 
+                                                            className="h-full bg-gold"
+                                                            style={{ width: `${(level / 5) * 100}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <span className="text-sm font-bold text-gold">{level}/5</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <button
+                                    onClick={handleAnalyze}
+                                    className="w-full bg-gold hover:bg-gold-dark text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors shadow-lg"
+                                >
+                                    Show Me My Career Opportunities →
+                                </button>
+                            </div>
+                        )}
+
+                        {/* Email Gate */}
+                        {selectedJob && showEmailGate && !showResults && (
+                            <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                <div className="text-center mb-6">
+                                    <div className="inline-block bg-green-100 text-green-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                                        ✓ Analysis Complete
+                                    </div>
+                                    <h2 className="text-3xl font-heading font-bold text-gray-900 mb-4">
+                                        Your Career Matches Are Ready!
+                                    </h2>
+                                    <p className="text-gray-600 text-lg">
+                                        Enter your email to see your personalized career opportunities
+                                    </p>
+                                </div>
+
+                                <form onSubmit={handleEmailSubmit} className="max-w-md mx-auto">
+                                    <input
+                                        type="email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        placeholder="your.email@example.com"
+                                        required
+                                        className="w-full px-6 py-4 border-2 border-gray-200 rounded-xl focus:border-gold focus:outline-none text-lg mb-4"
+                                    />
+                                    <button
+                                        type="submit"
+                                        className="w-full bg-gold hover:bg-gold-dark text-white font-heading font-bold text-xl py-4 rounded-xl transition-colors shadow-lg"
+                                    >
+                                        Show My Career Matches →
+                                    </button>
+                                    <p className="text-sm text-gray-500 mt-4 text-center">
+                                        💳 No credit card required • ✓ 100% free • 🔒 We respect your privacy
+                                    </p>
+                                </form>
+                            </div>
+                        )}
+
+                        {/* Results Section */}
+                        {selectedJob && showResults && (
+                            <div>
+                                <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                                    <div className="flex items-center justify-between mb-6">
+                                        <div>
+                                            <h2 className="text-3xl font-heading font-bold text-gray-900">
+                                                Your Career Opportunities
+                                            </h2>
+                                            <p className="text-gray-600 mt-2">
+                                                Based on your {selectedJob.title} experience
+                                            </p>
+                                        </div>
+                                        <button
+                                            onClick={() => setSelectedJob(null)}
+                                            className="text-gray-500 hover:text-gray-700"
+                                        >
+                                            ← Start Over
+                                        </button>
+                                    </div>
+
+                                    {/* Current Salary Banner */}
+                                    {selectedJob.currentSalary > 0 && (
+                                        <div className="bg-gray-100 rounded-xl p-4 mb-6">
+                                            <div className="flex items-center justify-center space-x-4">
+                                                <div className="text-center">
+                                                    <div className="text-sm text-gray-600 font-body">Current Salary</div>
+                                                    <div className="text-2xl font-heading font-bold text-gray-900">
+                                                        {formatSalary(selectedJob.currentSalary)}
+                                                    </div>
+                                                </div>
+                                                <div className="text-3xl text-gray-400">→</div>
+                                                <div className="text-center">
+                                                    <div className="text-sm text-gold-dark font-body">Potential Earnings</div>
+                                                    <div className="text-2xl font-heading font-bold text-gold">
+                                                        {formatSalary(Math.max(...selectedJob.careerPaths.map(p => p.salary)))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Career Path Cards */}
+                                <div className="space-y-6">
+                                    {selectedJob.careerPaths
+                                        .sort((a, b) => b.match - a.match)
+                                        .map((path, index) => (
+                                        <div key={index} className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow">
+                                            {/* Header */}
+                                            <div className="bg-gradient-to-r from-gold to-gold-dark p-6">
+                                                <div className="flex items-start justify-between">
+                                                    <div className="flex-1">
+                                                        <div className="flex items-center space-x-3 mb-2">
+                                                            <span className="text-4xl">{path.icon}</span>
+                                                            <h3 className="text-2xl font-heading font-bold text-white">
+                                                                {path.title}
+                                                            </h3>
+                                                        </div>
+                                                        <p className="text-gold-light font-body">{path.description}</p>
+                                                    </div>
+                                                    <div className="ml-4">
+                                                        <div className="bg-white rounded-xl px-4 py-2 text-center">
+                                                            <div className="text-3xl font-heading font-bold text-gold">
+                                                                {path.match}%
+                                                            </div>
+                                                            <div className="text-xs text-gray-600 font-body">Match</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Body */}
+                                            <div className="p-6">
+                                                {/* Salary Info */}
+                                                <div className="grid md:grid-cols-3 gap-4 mb-6">
+                                                    <div className="bg-green-50 rounded-xl p-4 text-center">
+                                                        <div className="text-sm text-gray-600 font-body mb-1">New Salary</div>
+                                                        <div className="text-2xl font-heading font-bold text-green-600">
+                                                            {formatSalary(path.salary)}
+                                                        </div>
+                                                    </div>
+                                                    <div className="bg-blue-50 rounded-xl p-4 text-center">
+                                                        <div className="text-sm text-gray-600 font-body mb-1">Salary Increase</div>
+                                                        <div className="text-2xl font-heading font-bold text-blue-600">
+                                                            +{formatSalary(path.salaryIncrease)}
+                                                        </div>
+                                                    </div>
+                                                    <div className="bg-purple-50 rounded-xl p-4 text-center">
+                                                        <div className="text-sm text-gray-600 font-body mb-1">% Increase</div>
+                                                        <div className="text-2xl font-heading font-bold text-purple-600">
+                                                            +{path.percentIncrease}%
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Skills Breakdown */}
+                                                <div className="grid md:grid-cols-2 gap-4 mb-6">
+                                                    <div>
+                                                        <h4 className="font-heading font-semibold text-gray-900 mb-3 flex items-center">
+                                                            <span className="text-green-500 mr-2">✓</span>
+                                                            Skills You Already Have
+                                                        </h4>
+                                                        <div className="space-y-2">
+                                                            {path.matchedSkills.map((skill, i) => (
+                                                                <div key={i} className="flex items-center space-x-2">
+                                                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                                                    <span className="text-sm text-gray-700 capitalize font-body">
+                                                                        {skill.replace('-', ' ')}
+                                                                    </span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-heading font-semibold text-gray-900 mb-3 flex items-center">
+                                                            <span className="text-orange-500 mr-2">→</span>
+                                                            {path.missingSkills.length > 0 ? 'Skills to Learn' : 'Ready to Apply!'}
+                                                        </h4>
+                                                        {path.missingSkills.length > 0 ? (
+                                                            <div className="space-y-2">
+                                                                {path.missingSkills.map((skill, i) => (
+                                                                    <div key={i} className="flex items-center space-x-2">
+                                                                        <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                                                                        <span className="text-sm text-gray-700 font-body">{skill}</span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="bg-green-50 rounded-lg p-3">
+                                                                <p className="text-sm text-green-700 font-body">
+                                                                    🎉 You have all the required skills!
+                                                                </p>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {/* Training Path */}
+                                                <div className="bg-gray-50 rounded-xl p-4 mb-6">
+                                                    <div className="flex items-center justify-between">
+                                                        <div>
+                                                            <div className="font-heading font-semibold text-gray-900 mb-1">
+                                                                Your Path to This Career:
+                                                            </div>
+                                                            <div className="text-sm text-gray-600 font-body">{path.nextStep}</div>
+                                                        </div>
+                                                        <div className="text-right">
+                                                            {path.trainingWeeks > 0 ? (
+                                                                <>
+                                                                    <div className="text-lg font-heading font-bold text-gold">
+                                                                        {path.trainingWeeks} weeks
+                                                                    </div>
+                                                                    <div className="text-sm text-gray-600 font-body">
+                                                                        ~{formatSalary(path.trainingCost)} training
+                                                                    </div>
+                                                                </>
+                                                            ) : (
+                                                                <div className="text-lg font-heading font-bold text-green-600">
+                                                                    Ready Now!
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* CTA Button */}
+                                                <button className="w-full bg-gold hover:bg-gold-dark text-white font-heading font-bold py-4 rounded-xl transition-colors">
+                                                    {path.readyNow ? 'See Job Openings →' : 'Start Training Path →'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Bottom CTA */}
+                                <div className="bg-gradient-to-br from-gray-900 to-black rounded-2xl shadow-xl p-8 mt-8 text-center">
+                                    <h3 className="text-3xl font-heading font-bold text-white mb-4">
+                                        Ready to Make Your Career Move?
+                                    </h3>
+                                    <p className="text-gray-300 font-body text-lg mb-6 max-w-2xl mx-auto">
+                                        Get personalized guidance, step-by-step training paths, and direct connections to employers hiring for these roles.
+                                    </p>
+                                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                                        <button className="bg-gold hover:bg-gold-dark text-white font-heading font-bold px-8 py-4 rounded-xl transition-colors text-lg">
+                                            Start Your 14-Day Free Trial
+                                        </button>
+                                        <button className="bg-white hover:bg-gray-100 text-gray-900 font-heading font-bold px-8 py-4 rounded-xl transition-colors text-lg">
+                                            Learn More About PathScout
+                                        </button>
+                                    </div>
+                                    <div className="mt-6 text-gold-light text-sm font-body">
+                                        💳 No credit card required • ✓ Cancel anytime • 🎯 Money-back guarantee
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Footer */}
+                        <div className="text-center mt-12 text-gray-500 text-sm font-body">
+                            <p>PathScout Intelligence Platform • Discover Your Next Career in 14 Days</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<PathScoutApp />);
+    </script>
+</body>
+</html>
